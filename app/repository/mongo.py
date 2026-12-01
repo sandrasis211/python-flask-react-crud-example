@@ -18,7 +18,7 @@ class MongoRepository(object):
     return self.db.kudos.insert_one(kudo)
 
   def update(self, selector, kudo):
-    return self.db.kudos.replace_one(selector, kudo).modified_count
+    return self.db.kudos.replace_one(selector, kudo).matched_count
  
   def delete(self, selector):
     return self.db.kudos.delete_one(selector).deleted_count

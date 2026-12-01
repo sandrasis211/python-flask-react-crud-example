@@ -11,8 +11,8 @@ services:
   backend:
     build: .
     ports:
-      - "8084:4433"
-      - "4433:4433"
+      - "127.0.0.1:8084:4433"
+      - "127.0.0.1:4433:4433"
     environment:
       MONGO_URL: mongodb://mongo_user:mongo_secret@mongo:27017/
     depends_on:
@@ -23,7 +23,7 @@ services:
     tty: true
     build: ./app/http/web/app
     ports:
-      - "3004:8080"
+      - "127.0.0.1:3004:8080"
     depends_on:
       - backend
 

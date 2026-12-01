@@ -1,25 +1,24 @@
-from flask_oidc import OpenIDConnect
+from app.http.api.local_auth import register, login, logout, require_auth
 from flask import Flask, json, g, request
 from app.kudo.service import Service as Kudo
 from app.kudo.schema import GithubRepoSchema
 from flask_cors import CORS
 
 app = Flask(__name__)
-app.config.update({
-  'OIDC_CLIENT_SECRETS': './client_secrets.json',
-  'OIDC_RESOURCE_SERVER_ONLY': True
-})
-oidc = OpenIDConnect(app)
-CORS(app)
+
+CORS(app, origins=["http://localhost:3004", "http://127.0.0.1:3004"])
+app.add_url_rule("/register", "register", register, methods=["POST"])
+app.add_url_rule("/login", "login", login, methods=["POST"])
+app.add_url_rule("/logout", "logout", logout, methods=["POST"])
 
 @app.route("/kudos", methods=["GET"])
-@oidc.accept_token(True)
+@require_auth
 def index():
   return json_response(Kudo(g.oidc_token_info['sub']).find_all_kudos())
 
 
 @app.route("/kudos", methods=["POST"])
-@oidc.accept_token(True)
+@require_auth
 def create():
   github_repo = GithubRepoSchema().load(json.loads(request.data))
 
@@ -31,7 +30,7 @@ def create():
 
 
 @app.route("/kudo/<int:repo_id>", methods=["GET"])
-@oidc.accept_token(True)
+@require_auth
 def show(repo_id):
   kudo = Kudo(g.oidc_token_info['sub']).find_kudo(repo_id)
 
@@ -42,7 +41,7 @@ def show(repo_id):
 
 
 @app.route("/kudo/<int:repo_id>", methods=["PUT"])
-@oidc.accept_token(True)
+@require_auth
 def update(repo_id):
   github_repo = GithubRepoSchema().load(json.loads(request.data))
 
@@ -57,7 +56,7 @@ def update(repo_id):
 
 
 @app.route("/kudo/<int:repo_id>", methods=["DELETE"])
-@oidc.accept_token(True)
+@require_auth
 def delete(repo_id):
   kudo_service = Kudo(g.oidc_token_info['sub'])
   if kudo_service.delete_kudo_for(repo_id):
