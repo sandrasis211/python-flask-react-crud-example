@@ -19,6 +19,8 @@ services:
       - mongo
 
   frontend:
+    stdin_open: true
+    tty: true
     build: ./app/http/web/app
     ports:
       - "3004:3000"
