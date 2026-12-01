@@ -23,7 +23,7 @@ services:
     tty: true
     build: ./app/http/web/app
     ports:
-      - "3004:3000"
+      - "3004:8080"
     depends_on:
       - backend
 
